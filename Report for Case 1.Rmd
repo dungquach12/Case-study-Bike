@@ -97,15 +97,15 @@ cat(tabl)
 
 **1.5, 1.7 Verify data integrity**\
 
-- Load the data\
+- Load the data with the correct format for datetime
 ```{r}
-df_2019 <- read_csv('Divvy_Trips_2019_Q1 - Divvy_Trips_2019_Q1.csv', 
+q1_2019 <- read_csv('Divvy_Trips_2019_Q1 - Divvy_Trips_2019_Q1.csv', 
               col_types = cols(
                 start_time = col_datetime(format = "%Y-%m-%d %H:%M:%S"),
                 end_time = col_datetime(format = "%Y-%m-%d %H:%M:%S")
               )
 )
-df_2020 <- read_csv('Divvy_Trips_2020_Q1 - Divvy_Trips_2020_Q1.csv', 
+q1_2020 <- read_csv('Divvy_Trips_2020_Q1 - Divvy_Trips_2020_Q1.csv', 
               col_types = cols(
                 started_at = col_datetime(format = "%Y-%m-%d %H:%M:%S"),
                 ended_at = col_datetime(format = "%Y-%m-%d %H:%M:%S")
@@ -113,27 +113,54 @@ df_2020 <- read_csv('Divvy_Trips_2020_Q1 - Divvy_Trips_2020_Q1.csv',
 )
 ```
 
-
-- Summarize 2019 data\
-```{r}
-summary(df_2019)
-```
-
-- Summarize 2020 data\
-```{r}
-summary(df_2020)
-```
-- Look like no NULL data points, and also no outlier exist in the 2019 data, but 2020 have one, let look at it.
-
+- Compare column names each of the files
+- While the names don't have to be in the same order, they DO need to match perfectly before we can use a command to join them into one file
 
 ```{r}
-df_2020 %>%
-  filter(is.na(end_lng))
+colnames(q1_2019)
+colnames(q1_2020)
 ```
-- So it just one row with missing values, we can drop it without significantly affect the whole data.
+```{r}
+(
+q1_2019 <- rename(q1_2019,
+                  ride_id = trip_id,
+                  rideable_type = bikeid,
+                  started_at = start_time,
+                  ended_at = end_time,
+                  start_station_name = from_station_name,
+                  start_station_id = from_station_id,
+                  end_station_name = to_station_name,
+                  end_station_id = to_station_id,
+                  member_casual = usertype
+                  )
+)
+```
 
+```{r}
+str(q1_2019)
+str(q1_2020)
+```
+- Convert ride_id and rideable_type to character so that they can stack correctly
 
-## Process phase
+```{r}
+q1_2019 <-  mutate(q1_2019, ride_id = as.character(ride_id)
+                   ,rideable_type = as.character(rideable_type)) 
+```
+
+- Stack individual quarter's data frames into one big data frame
+
+```{r}
+all_trips <- bind_rows(q1_2019, q1_2020)
+```
+
+- Remove lat, long, birthyear, and gender fields as this data was dropped beginning in 2020
+
+```{r}
+all_trips <- all_trips %>%  
+  select(-c(start_lat, start_lng, end_lat, end_lng, birthyear, gender,  "tripduration"))
+```
+
+## III. Process phase
 
 - Calculate the length of each ride and calculate the day of the week that each ride started.
 
@@ -150,3 +177,9 @@ df_2020 <- df_2020 %>%
     day_of_week = weekdays(as.Date(started_at))
   )
 ```
+
+
+## IV. Analyze Phase
+
+
+
