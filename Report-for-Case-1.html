@@ -554,100 +554,216 @@ license.</li>
 <p><strong>1.5, 1.7 Verify data integrity</strong><br />
 </p>
 <ul>
-<li>Load the data<br />
-</li>
+<li>Load the data with the correct format for datetime</li>
 </ul>
-<pre class="r"><code>df_2019 &lt;- read_csv(&#39;Divvy_Trips_2019_Q1 - Divvy_Trips_2019_Q1.csv&#39;, 
+<pre class="r"><code>q1_2019 &lt;- read_csv(&#39;Divvy_Trips_2019_Q1 - Divvy_Trips_2019_Q1.csv&#39;, 
               col_types = cols(
                 start_time = col_datetime(format = &quot;%Y-%m-%d %H:%M:%S&quot;),
                 end_time = col_datetime(format = &quot;%Y-%m-%d %H:%M:%S&quot;)
               )
 )
-df_2020 &lt;- read_csv(&#39;Divvy_Trips_2020_Q1 - Divvy_Trips_2020_Q1.csv&#39;, 
+q1_2020 &lt;- read_csv(&#39;Divvy_Trips_2020_Q1 - Divvy_Trips_2020_Q1.csv&#39;, 
               col_types = cols(
                 started_at = col_datetime(format = &quot;%Y-%m-%d %H:%M:%S&quot;),
                 ended_at = col_datetime(format = &quot;%Y-%m-%d %H:%M:%S&quot;)
               )
 )</code></pre>
 <ul>
-<li>Summarize 2019 data<br />
-</li>
+<li>Compare column names each of the files</li>
+<li>While the names don’t have to be in the same order, they DO need to
+match perfectly before we can use a command to join them into one
+file</li>
 </ul>
-<pre class="r"><code>summary(df_2019)</code></pre>
-<pre><code>##     trip_id           start_time                     end_time                  
-##  Min.   :21742443   Min.   :2019-01-01 00:04:37   Min.   :2019-01-01 00:11:07  
-##  1st Qu.:21848765   1st Qu.:2019-01-23 05:26:54   1st Qu.:2019-01-23 05:49:40  
-##  Median :21961829   Median :2019-02-25 07:52:56   Median :2019-02-25 08:03:50  
-##  Mean   :21960872   Mean   :2019-02-19 21:43:15   Mean   :2019-02-19 22:00:11  
-##  3rd Qu.:22071823   3rd Qu.:2019-03-17 16:52:47   3rd Qu.:2019-03-17 17:16:16  
-##  Max.   :22178528   Max.   :2019-03-31 23:53:48   Max.   :2019-06-17 16:04:35  
-##                                                                                
-##      bikeid      tripduration      from_station_id from_station_name 
-##  Min.   :   1   Min.   :      61   Min.   :  2.0   Length:365069     
-##  1st Qu.:1777   1st Qu.:     326   1st Qu.: 76.0   Class :character  
-##  Median :3489   Median :     524   Median :170.0   Mode  :character  
-##  Mean   :3429   Mean   :    1016   Mean   :198.1                     
-##  3rd Qu.:5157   3rd Qu.:     866   3rd Qu.:287.0                     
-##  Max.   :6471   Max.   :10628400   Max.   :665.0                     
-##                                                                      
-##  to_station_id   to_station_name      usertype            gender         
-##  Min.   :  2.0   Length:365069      Length:365069      Length:365069     
-##  1st Qu.: 76.0   Class :character   Class :character   Class :character  
-##  Median :168.0   Mode  :character   Mode  :character   Mode  :character  
-##  Mean   :198.6                                                           
-##  3rd Qu.:287.0                                                           
-##  Max.   :665.0                                                           
-##                                                                          
-##    birthyear    
-##  Min.   :1900   
-##  1st Qu.:1975   
-##  Median :1985   
-##  Mean   :1982   
-##  3rd Qu.:1990   
-##  Max.   :2003   
-##  NA&#39;s   :18023</code></pre>
+<pre class="r"><code>colnames(q1_2019)</code></pre>
+<pre><code>##  [1] &quot;trip_id&quot;           &quot;start_time&quot;        &quot;end_time&quot;         
+##  [4] &quot;bikeid&quot;            &quot;tripduration&quot;      &quot;from_station_id&quot;  
+##  [7] &quot;from_station_name&quot; &quot;to_station_id&quot;     &quot;to_station_name&quot;  
+## [10] &quot;usertype&quot;          &quot;gender&quot;            &quot;birthyear&quot;</code></pre>
+<pre class="r"><code>colnames(q1_2020)</code></pre>
+<pre><code>##  [1] &quot;ride_id&quot;            &quot;rideable_type&quot;      &quot;started_at&quot;        
+##  [4] &quot;ended_at&quot;           &quot;start_station_name&quot; &quot;start_station_id&quot;  
+##  [7] &quot;end_station_name&quot;   &quot;end_station_id&quot;     &quot;start_lat&quot;         
+## [10] &quot;start_lng&quot;          &quot;end_lat&quot;            &quot;end_lng&quot;           
+## [13] &quot;member_casual&quot;</code></pre>
+<pre class="r"><code>(
+q1_2019 &lt;- rename(q1_2019,
+                  ride_id = trip_id,
+                  rideable_type = bikeid,
+                  started_at = start_time,
+                  ended_at = end_time,
+                  start_station_name = from_station_name,
+                  start_station_id = from_station_id,
+                  end_station_name = to_station_name,
+                  end_station_id = to_station_id,
+                  member_casual = usertype
+                  )
+)</code></pre>
+<pre><code>## # A tibble: 365,069 × 12
+##     ride_id started_at          ended_at            rideable_type tripduration
+##       &lt;dbl&gt; &lt;dttm&gt;              &lt;dttm&gt;                      &lt;dbl&gt;        &lt;dbl&gt;
+##  1 21742443 2019-01-01 00:04:37 2019-01-01 00:11:07          2167          390
+##  2 21742444 2019-01-01 00:08:13 2019-01-01 00:15:34          4386          441
+##  3 21742445 2019-01-01 00:13:23 2019-01-01 00:27:12          1524          829
+##  4 21742446 2019-01-01 00:13:45 2019-01-01 00:43:28           252         1783
+##  5 21742447 2019-01-01 00:14:52 2019-01-01 00:20:56          1170          364
+##  6 21742448 2019-01-01 00:15:33 2019-01-01 00:19:09          2437          216
+##  7 21742449 2019-01-01 00:16:06 2019-01-01 00:19:03          2708          177
+##  8 21742450 2019-01-01 00:18:41 2019-01-01 00:20:21          2796          100
+##  9 21742451 2019-01-01 00:18:43 2019-01-01 00:47:30          6205         1727
+## 10 21742452 2019-01-01 00:19:18 2019-01-01 00:24:54          3939          336
+## # ℹ 365,059 more rows
+## # ℹ 7 more variables: start_station_id &lt;dbl&gt;, start_station_name &lt;chr&gt;,
+## #   end_station_id &lt;dbl&gt;, end_station_name &lt;chr&gt;, member_casual &lt;chr&gt;,
+## #   gender &lt;chr&gt;, birthyear &lt;dbl&gt;</code></pre>
+<pre class="r"><code>str(q1_2019)</code></pre>
+<pre><code>## spc_tbl_ [365,069 × 12] (S3: spec_tbl_df/tbl_df/tbl/data.frame)
+##  $ ride_id           : num [1:365069] 21742443 21742444 21742445 21742446 21742447 ...
+##  $ started_at        : POSIXct[1:365069], format: &quot;2019-01-01 00:04:37&quot; &quot;2019-01-01 00:08:13&quot; ...
+##  $ ended_at          : POSIXct[1:365069], format: &quot;2019-01-01 00:11:07&quot; &quot;2019-01-01 00:15:34&quot; ...
+##  $ rideable_type     : num [1:365069] 2167 4386 1524 252 1170 ...
+##  $ tripduration      : num [1:365069] 390 441 829 1783 364 ...
+##  $ start_station_id  : num [1:365069] 199 44 15 123 173 98 98 211 150 268 ...
+##  $ start_station_name: chr [1:365069] &quot;Wabash Ave &amp; Grand Ave&quot; &quot;State St &amp; Randolph St&quot; &quot;Racine Ave &amp; 18th St&quot; &quot;California Ave &amp; Milwaukee Ave&quot; ...
+##  $ end_station_id    : num [1:365069] 84 624 644 176 35 49 49 142 148 141 ...
+##  $ end_station_name  : chr [1:365069] &quot;Milwaukee Ave &amp; Grand Ave&quot; &quot;Dearborn St &amp; Van Buren St (*)&quot; &quot;Western Ave &amp; Fillmore St (*)&quot; &quot;Clark St &amp; Elm St&quot; ...
+##  $ member_casual     : chr [1:365069] &quot;Subscriber&quot; &quot;Subscriber&quot; &quot;Subscriber&quot; &quot;Subscriber&quot; ...
+##  $ gender            : chr [1:365069] &quot;Male&quot; &quot;Female&quot; &quot;Female&quot; &quot;Male&quot; ...
+##  $ birthyear         : num [1:365069] 1989 1990 1994 1993 1994 ...
+##  - attr(*, &quot;spec&quot;)=
+##   .. cols(
+##   ..   trip_id = col_double(),
+##   ..   start_time = col_datetime(format = &quot;%Y-%m-%d %H:%M:%S&quot;),
+##   ..   end_time = col_datetime(format = &quot;%Y-%m-%d %H:%M:%S&quot;),
+##   ..   bikeid = col_double(),
+##   ..   tripduration = col_number(),
+##   ..   from_station_id = col_double(),
+##   ..   from_station_name = col_character(),
+##   ..   to_station_id = col_double(),
+##   ..   to_station_name = col_character(),
+##   ..   usertype = col_character(),
+##   ..   gender = col_character(),
+##   ..   birthyear = col_double()
+##   .. )
+##  - attr(*, &quot;problems&quot;)=&lt;externalptr&gt;</code></pre>
+<pre class="r"><code>str(q1_2020)</code></pre>
+<pre><code>## spc_tbl_ [426,887 × 13] (S3: spec_tbl_df/tbl_df/tbl/data.frame)
+##  $ ride_id           : chr [1:426887] &quot;EACB19130B0CDA4A&quot; &quot;8FED874C809DC021&quot; &quot;789F3C21E472CA96&quot; &quot;C9A388DAC6ABF313&quot; ...
+##  $ rideable_type     : chr [1:426887] &quot;docked_bike&quot; &quot;docked_bike&quot; &quot;docked_bike&quot; &quot;docked_bike&quot; ...
+##  $ started_at        : POSIXct[1:426887], format: &quot;2020-01-21 20:06:59&quot; &quot;2020-01-30 14:22:39&quot; ...
+##  $ ended_at          : POSIXct[1:426887], format: &quot;2020-01-21 20:14:30&quot; &quot;2020-01-30 14:26:22&quot; ...
+##  $ start_station_name: chr [1:426887] &quot;Western Ave &amp; Leland Ave&quot; &quot;Clark St &amp; Montrose Ave&quot; &quot;Broadway &amp; Belmont Ave&quot; &quot;Clark St &amp; Randolph St&quot; ...
+##  $ start_station_id  : num [1:426887] 239 234 296 51 66 212 96 96 212 38 ...
+##  $ end_station_name  : chr [1:426887] &quot;Clark St &amp; Leland Ave&quot; &quot;Southport Ave &amp; Irving Park Rd&quot; &quot;Wilton Ave &amp; Belmont Ave&quot; &quot;Fairbanks Ct &amp; Grand Ave&quot; ...
+##  $ end_station_id    : num [1:426887] 326 318 117 24 212 96 212 212 96 100 ...
+##  $ start_lat         : num [1:426887] 42 42 41.9 41.9 41.9 ...
+##  $ start_lng         : num [1:426887] -87.7 -87.7 -87.6 -87.6 -87.6 ...
+##  $ end_lat           : num [1:426887] 42 42 41.9 41.9 41.9 ...
+##  $ end_lng           : num [1:426887] -87.7 -87.7 -87.7 -87.6 -87.6 ...
+##  $ member_casual     : chr [1:426887] &quot;member&quot; &quot;member&quot; &quot;member&quot; &quot;member&quot; ...
+##  - attr(*, &quot;spec&quot;)=
+##   .. cols(
+##   ..   ride_id = col_character(),
+##   ..   rideable_type = col_character(),
+##   ..   started_at = col_datetime(format = &quot;%Y-%m-%d %H:%M:%S&quot;),
+##   ..   ended_at = col_datetime(format = &quot;%Y-%m-%d %H:%M:%S&quot;),
+##   ..   start_station_name = col_character(),
+##   ..   start_station_id = col_double(),
+##   ..   end_station_name = col_character(),
+##   ..   end_station_id = col_double(),
+##   ..   start_lat = col_double(),
+##   ..   start_lng = col_double(),
+##   ..   end_lat = col_double(),
+##   ..   end_lng = col_double(),
+##   ..   member_casual = col_character()
+##   .. )
+##  - attr(*, &quot;problems&quot;)=&lt;externalptr&gt;</code></pre>
 <ul>
-<li>Summarize 2020 data<br />
-</li>
+<li>Convert ride_id and rideable_type to character so that they can
+stack correctly</li>
 </ul>
-<pre class="r"><code>summary(df_2020)</code></pre>
-<pre><code>##    ride_id          rideable_type        started_at                 
-##  Length:426887      Length:426887      Min.   :2020-01-01 00:04:44  
-##  Class :character   Class :character   1st Qu.:2020-01-24 14:03:26  
-##  Mode  :character   Mode  :character   Median :2020-02-17 05:01:27  
-##                                        Mean   :2020-02-14 01:23:18  
-##                                        3rd Qu.:2020-03-05 15:08:13  
-##                                        Max.   :2020-03-31 23:51:34  
-##                                                                     
-##     ended_at                   start_station_name start_station_id
-##  Min.   :2020-01-01 00:10:54   Length:426887      Min.   :  2.0   
-##  1st Qu.:2020-01-24 14:21:24   Class :character   1st Qu.: 77.0   
-##  Median :2020-02-17 05:48:58   Mode  :character   Median :176.0   
-##  Mean   :2020-02-14 01:45:25                      Mean   :209.8   
-##  3rd Qu.:2020-03-05 15:27:54                      3rd Qu.:298.0   
-##  Max.   :2020-05-19 20:10:34                      Max.   :675.0   
-##                                                                   
-##  end_station_name   end_station_id    start_lat       start_lng     
-##  Length:426887      Min.   :  2.0   Min.   :41.74   Min.   :-87.77  
-##  Class :character   1st Qu.: 77.0   1st Qu.:41.88   1st Qu.:-87.66  
-##  Mode  :character   Median :175.0   Median :41.89   Median :-87.64  
-##                     Mean   :209.3   Mean   :41.90   Mean   :-87.64  
-##                     3rd Qu.:297.0   3rd Qu.:41.92   3rd Qu.:-87.63  
-##                     Max.   :675.0   Max.   :42.06   Max.   :-87.55  
-##                     NA&#39;s   :1                                       
-##     end_lat         end_lng       member_casual     
-##  Min.   :41.74   Min.   :-87.77   Length:426887     
-##  1st Qu.:41.88   1st Qu.:-87.66   Class :character  
-##  Median :41.89   Median :-87.64   Mode  :character  
-##  Mean   :41.90   Mean   :-87.64                     
-##  3rd Qu.:41.92   3rd Qu.:-87.63                     
-##  Max.   :42.06   Max.   :-87.55                     
-##  NA&#39;s   :1       NA&#39;s   :1</code></pre>
+<pre class="r"><code>q1_2019 &lt;-  mutate(q1_2019, ride_id = as.character(ride_id)
+                   ,rideable_type = as.character(rideable_type)) </code></pre>
 <ul>
-<li>Look like no NULL data points, and also no outlier exist in the
-data.</li>
+<li>Stack individual quarter’s data frames into one big data frame</li>
 </ul>
+<pre class="r"><code>all_trips &lt;- bind_rows(q1_2019, q1_2020)</code></pre>
+<ul>
+<li>Remove lat, long, birthyear, and gender fields as this data was
+dropped beginning in 2020</li>
+</ul>
+<pre class="r"><code>all_trips &lt;- all_trips %&gt;%  
+  select(-c(start_lat, start_lng, end_lat, end_lng, birthyear, gender,  &quot;tripduration&quot;))</code></pre>
 </div>
+</div>
+<div id="iii.-process-phase" class="section level2">
+<h2>III. Process phase</h2>
+<pre class="r"><code>colnames(all_trips)</code></pre>
+<pre><code>## [1] &quot;ride_id&quot;            &quot;started_at&quot;         &quot;ended_at&quot;          
+## [4] &quot;rideable_type&quot;      &quot;start_station_id&quot;   &quot;start_station_name&quot;
+## [7] &quot;end_station_id&quot;     &quot;end_station_name&quot;   &quot;member_casual&quot;</code></pre>
+<pre class="r"><code>table(all_trips$member_casual)</code></pre>
+<pre><code>## 
+##     casual   Customer     member Subscriber 
+##      48480      23163     378407     341906</code></pre>
+<ul>
+<li>In the “member_casual” column, there are two names for members
+(“member” and “Subscriber”) and two names for casual riders (“Customer”
+and “casual”). We will need to consolidate that from four to two
+labels</li>
+</ul>
+<pre class="r"><code>all_trips &lt;- all_trips %&gt;%
+mutate(member_casual = recode(member_casual,
+                              &quot;Subscriber&quot; = &quot;member&quot;,
+                              &quot;Customer&quot; = &quot;casual&quot;
+                              )
+       )</code></pre>
+<pre class="r"><code>table(all_trips$member_casual)</code></pre>
+<pre><code>## 
+## casual member 
+##  71643 720313</code></pre>
+<ul>
+<li>Calculate the length of each ride and calculate the day of the week
+that each ride started.</li>
+</ul>
+<pre class="r"><code>all_trips$date &lt;- as.Date(all_trips$started_at) #The default format is yyyy-mm-dd
+all_trips$month &lt;- format(as.Date(all_trips$date), &quot;%m&quot;)
+all_trips$day &lt;- format(as.Date(all_trips$date), &quot;%d&quot;)
+all_trips$year &lt;- format(as.Date(all_trips$date), &quot;%Y&quot;)
+all_trips$day_of_week &lt;- format(as.Date(all_trips$date), &quot;%A&quot;)</code></pre>
+<pre class="r"><code>all_trips$ride_length &lt;- difftime(all_trips$ended_at,all_trips$started_at)</code></pre>
+<ul>
+<li>Convert “ride_length” from Factor to numeric so we can run
+calculations on the data</li>
+</ul>
+<pre class="r"><code>is.factor(all_trips$ride_length)</code></pre>
+<pre><code>## [1] FALSE</code></pre>
+<pre class="r"><code>all_trips$ride_length &lt;- as.numeric(as.character(all_trips$ride_length))
+is.numeric(all_trips$ride_length)</code></pre>
+<pre><code>## [1] TRUE</code></pre>
+<pre class="r"><code>all_trips %&gt;%
+  filter(ride_length &lt; 0)</code></pre>
+<pre><code>## # A tibble: 117 × 15
+##    ride_id          started_at          ended_at            rideable_type
+##    &lt;chr&gt;            &lt;dttm&gt;              &lt;dttm&gt;              &lt;chr&gt;        
+##  1 9461DFF13D8BA8AD 2020-02-28 10:09:43 2020-02-28 10:09:42 docked_bike  
+##  2 794264334D168D05 2020-03-18 11:43:09 2020-03-18 11:42:58 docked_bike  
+##  3 3CC0D87545CE223B 2020-03-19 09:43:05 2020-03-19 09:42:51 docked_bike  
+##  4 32CAF6E2E7AB67CE 2020-03-12 10:00:46 2020-03-12 10:00:36 docked_bike  
+##  5 13BCB74BAFDADB21 2020-03-27 14:59:51 2020-03-27 14:58:18 docked_bike  
+##  6 4EF350E51E6037AF 2020-03-19 09:37:17 2020-03-19 09:37:04 docked_bike  
+##  7 D96C52A466344F56 2020-03-12 09:27:31 2020-03-12 09:27:20 docked_bike  
+##  8 A7491869619B539E 2020-03-17 12:22:18 2020-03-17 12:22:07 docked_bike  
+##  9 DC6D24FB727542F1 2020-03-20 09:00:53 2020-03-20 09:00:40 docked_bike  
+## 10 C95725BA7EBD1498 2020-03-18 12:24:02 2020-03-18 12:23:51 docked_bike  
+## # ℹ 107 more rows
+## # ℹ 11 more variables: start_station_id &lt;dbl&gt;, start_station_name &lt;chr&gt;,
+## #   end_station_id &lt;dbl&gt;, end_station_name &lt;chr&gt;, member_casual &lt;chr&gt;,
+## #   date &lt;date&gt;, month &lt;chr&gt;, day &lt;chr&gt;, year &lt;chr&gt;, day_of_week &lt;chr&gt;,
+## #   ride_length &lt;dbl&gt;</code></pre>
+<pre class="r"><code>all_trips_v2 &lt;- all_trips[!(all_trips$start_station_name == &quot;HQ QR&quot; | all_trips$ride_length&lt;0),]</code></pre>
+</div>
+<div id="iv.-analyze-phase" class="section level2">
+<h2>IV. Analyze Phase</h2>
 </div>
 
 
