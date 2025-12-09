@@ -12,75 +12,11 @@ library(lubridate)
 ```
 
 ## I. Ask Phase
-### 1. Guilding question
-**1.1. What is the problem you are trying to solve?**\
 
-- The problem is to analyze and provide consultation on designing marketing strategies aimed at converting casual riders into annual members.
-
-
-**1.2 How can your insights drive business decisions?**\
-
-- Firstly, I can provide more information about the different between members and casual rider and how we can optimize the service. 
-
-- Secondly, I gonna analyze from the process of buying the membership and figuring out how we can increase the customer satisfaction, what we need to improve in our membership service (like more rank of member, more benefits...), and make the applying for membership progress more easier.
-
-- Finally, We will investigate on how we can improve our marketing to influence more casual rider, like what platform we advertise from, what is our target..
-
-### 2. Key tasks
-**2.1. Identify the business task**\
-
-- The ultimate goal is that to analyze the Cyclistic data to identify the different between casual and annual riders and provide insight and recommendation for the company to design optimal marketing strategies aimed at converting casual riders into annual members. 
-
-
-**2.2. Consider key stakeholders**\
-
-- **Moreno**: Main audience, the one who start the project, and need insight and recommendation to approve the marketing strategies.\
-
-- **Cyclistic executives**: Approve budget for the project, care about return of investment (ROI), and the efficiently of the project.\
-- **Marketing team**: The one who gonna do the marketing work.\
-- **Marketing analyst team**: The team who I work with and help analyze and provide recommendation.\
-
-- **Customers**: The one who buy the service, and subject of the analysis process and marketing strategies.
-
-
-### 3. Deliverable
-
-- The ultimate goal is that to analyze the Cyclistic data to gain insight in the different between casual and annual riders, and provide recommendations for the marketing leader to approve and help design optimal marketing strategies aimed to help increase the annual membership of the company.
-
+- The ultimate goal of this case study is that to analyze the Cyclistic data to gain insight in the different between casual and annual riders, and provide insight for the marketing leader to approve and help design optimal marketing strategies aimed to help increase the annual membership of the company.
 
 ## II. Prepare Phase
-### 1. Guilding question
-**1.1. Where is your data located?**\
-
-- The data is currently store on the cloud
-
-**1.2. How is the data organized?**\
-```{r table2, echo=FALSE, message=FALSE, warnings=FALSE, results='asis'}
-tabl <- "
-| Divvy_Trips_2019_Q1 | Divvy_Trips_2020_Q1 | Data_Type      |
-| ------------------- | ------------------- | -------------- |
-| trip_id             | ride_id             | text           |
-| start_time          | started_at          | datetime       |
-| end_time            | ended_at            | datetime       |
-| bikeid              | rideable_type       | text           |
-| tripduration        |                     | integer        |
-| from_station_id     | start_station_id    | text           |
-| from_station_name   | start_station_name  | text           |
-| to_station_id       | end_station_id      | text           |
-| to_station_name     | end_station_name    | text           |
-| usertype            | member_casual       | text           |
-| gender              |                     | text           |
-| birthyear           |                     | integer        |
-|                     | start_lat           | float          |
-|                     | start_lng           | float          |
-|                     | end_lat             | float          |
-|                     | end_lng             | float          |
-"
-cat(tabl)
-```
-
-
-**1.3. Does the data ROCCC**\
+#### Does the data ROCCC
 
 - **Reliable, Original, Cited**: The data come from the company so it already satisfied.\
 
@@ -88,11 +24,11 @@ cat(tabl)
 
 - **Comprehensive**: At first glance, it contain lot of information about casual and annual guest, so can be comprehensive enough to do analysis.
 
-**1.4. How are you addressing licensing, privacy, security, and accessibility?**\
+#### Licensing, privacy, security, and accessibility?
 
 - Data has been made available by Motivate International Inc under a license.
 
-**1.5, 1.7 Verify data integrity**\
+#### Verify data integrity
 
 - Load the data with the correct format for datetime
 
@@ -231,7 +167,7 @@ aggregate(all_trips_v2$ride_length ~ all_trips_v2$member_casual, FUN = min)
 - See the average ride time by each day for members vs casual users
 
 ```{r}
-all_trips_v2$day_of_week <- ordered(all_trips_v2$day_of_week, levels=c("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"))
+all_trips_v2$day_of_week <- ordered(all_trips_v2$day_of_week, levels=c("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"))
 aggregate(all_trips_v2$ride_length ~ all_trips_v2$member_casual + all_trips_v2$day_of_week, FUN = mean)
 ```
 
@@ -246,7 +182,15 @@ all_trips_v2 %>%
   arrange(member_casual, weekday) # sorts
 ```
 
-- Let's visualize the number of rides by rider type
+- Create a csv file that we will visualize in Excel, Tableau, or my presentation software
+
+```{r}
+counts <- aggregate(all_trips_v2$ride_length ~ all_trips_v2$member_casual + all_trips_v2$day_of_week, FUN = mean)
+write.csv(counts, file = 'avg_ride_length.csv')
+```
+
+## V. Share Phase
+#### Visualization
 
 ```{r}
 all_trips_v2 %>%
@@ -256,11 +200,14 @@ all_trips_v2 %>%
     average_duration = mean(ride_length)) %>%
   arrange(member_casual, weekday) %>%
   ggplot(aes(x = weekday, y = number_of_rides, fill = member_casual)) +
-    geom_col(position = "dodge")
+    geom_col(position = "dodge") +
+    labs(
+      title = "Number of ride by each rider type from 2019 to 2020",
+      subtitle = "Compare between Casual and Member users, on every weekday",
+      caption = "Data Source: Motivate International Inc",
+      alt_insight = "The primary finding is that the number of ride from Member users significantly higher that Casual on every weekday."
+    )
 ```
-
-
-- Let's create a visualization for average duration
 
 ```{r}
 all_trips_v2 %>%
@@ -270,20 +217,20 @@ all_trips_v2 %>%
     average_duration = mean(ride_length)) %>%
   arrange(member_casual, weekday) %>%
   ggplot(aes(x = weekday, y = average_duration, fill = member_casual)) +
-    geom_col(position = "dodge")
+    geom_col(position = "dodge") +
+    labs(
+      title = "Average usage duration of Member and Casual from 2019 to 2020",
+      subtitle = "On every weekday, in seconds",
+      caption = "Data Source: Motivate International Inc",
+      alt_insight = "The primary finding is that Casual users rode for longer duration compare to Member users on every weekday."
+    )
 ```
 
-- Create a csv file that we will visualize in Excel, Tableau, or my presentation software
+#### Finding
 
-```{r}
-counts <- aggregate(all_trips_v2$ride_length ~ all_trips_v2$member_casual + all_trips_v2$day_of_week, FUN = mean)
-write.csv(counts, file = 'avg_ride_length.csv')
-```
-
-## V. Share Phase
-
-- On the Share Phase.Rmd
+- Members ride more frequently and for shorter durations, suggesting commuting. Casual riders ride less frequently and for longer durations, suggesting recreational use.
 
 ## VI. Act Phase
 
+- Create a new user tier that provides greater benefits for those who take longer-duration rides, such as for recreational use.
 
