@@ -54,7 +54,6 @@ library(lubridate)
 
 - The data is currently store on the cloud
 
-
 **1.2. How is the data organized?**\
 ```{r table2, echo=FALSE, message=FALSE, warnings=FALSE, results='asis'}
 tabl <- "
@@ -89,15 +88,14 @@ cat(tabl)
 
 - **Comprehensive**: At first glance, it contain lot of information about casual and annual guest, so can be comprehensive enough to do analysis.
 
-
 **1.4. How are you addressing licensing, privacy, security, and accessibility?**\
 
 - Data has been made available by Motivate International Inc under a license.
 
-
 **1.5, 1.7 Verify data integrity**\
 
 - Load the data with the correct format for datetime
+
 ```{r}
 q1_2019 <- read_csv('Divvy_Trips_2019_Q1 - Divvy_Trips_2019_Q1.csv', 
               col_types = cols(
@@ -114,6 +112,7 @@ q1_2020 <- read_csv('Divvy_Trips_2020_Q1 - Divvy_Trips_2020_Q1.csv',
 ```
 
 - Compare column names each of the files
+
 - While the names don't have to be in the same order, they DO need to match perfectly before we can use a command to join them into one file
 
 ```{r}
@@ -121,7 +120,6 @@ colnames(q1_2019)
 colnames(q1_2020)
 ```
 ```{r}
-(
 q1_2019 <- rename(q1_2019,
                   ride_id = trip_id,
                   rideable_type = bikeid,
@@ -133,13 +131,8 @@ q1_2019 <- rename(q1_2019,
                   end_station_id = to_station_id,
                   member_casual = usertype
                   )
-)
 ```
 
-```{r}
-str(q1_2019)
-str(q1_2020)
-```
 - Convert ride_id and rideable_type to character so that they can stack correctly
 
 ```{r}
@@ -174,11 +167,11 @@ table(all_trips$member_casual)
 
 ```{r}
 all_trips <- all_trips %>%
-mutate(member_casual = recode(member_casual,
+  mutate(member_casual = recode(member_casual,
                               "Subscriber" = "member",
                               "Customer" = "casual"
-                              )
-       )
+                                )
+        )
 ```
 
 ```{r}
@@ -207,6 +200,8 @@ all_trips$ride_length <- as.numeric(as.character(all_trips$ride_length))
 is.numeric(all_trips$ride_length)
 ```
 
+- According to the doc, trip with ride length in negative is just normal checking from the company, so let exclude those from the dataset.
+
 ```{r}
 all_trips %>%
   filter(ride_length < 0)
@@ -218,5 +213,77 @@ all_trips_v2 <- all_trips[!(all_trips$start_station_name == "HQ QR" | all_trips$
 
 ## IV. Analyze Phase
 
+- Descriptive analysis on ride_length (all figures in seconds)
+
+```{r}
+summary(all_trips_v2$ride_length)
+```
+
+- Compare members and casual users
+
+```{r}
+aggregate(all_trips_v2$ride_length ~ all_trips_v2$member_casual, FUN = mean)
+aggregate(all_trips_v2$ride_length ~ all_trips_v2$member_casual, FUN = median)
+aggregate(all_trips_v2$ride_length ~ all_trips_v2$member_casual, FUN = max)
+aggregate(all_trips_v2$ride_length ~ all_trips_v2$member_casual, FUN = min)
+```
+
+- See the average ride time by each day for members vs casual users
+
+```{r}
+all_trips_v2$day_of_week <- ordered(all_trips_v2$day_of_week, levels=c("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"))
+aggregate(all_trips_v2$ride_length ~ all_trips_v2$member_casual + all_trips_v2$day_of_week, FUN = mean)
+```
+
+- analyze ridership data by type and weekday
+
+```{r}
+all_trips_v2 %>%
+  mutate(weekday = wday(started_at, label = TRUE)) %>% #creates weekday field using wday()
+  group_by(member_casual, weekday) %>% #groups by usertype and weekday
+  summarise(number_of_rides = n(), #calculates the number of rides and average duration
+    average_duration = mean(ride_length)) %>% # calculates the average duration
+  arrange(member_casual, weekday) # sorts
+```
+
+- Let's visualize the number of rides by rider type
+
+```{r}
+all_trips_v2 %>%
+  mutate(weekday = wday(started_at, label = TRUE)) %>%
+  group_by(member_casual, weekday) %>%
+  summarise(number_of_rides = n(),
+    average_duration = mean(ride_length)) %>%
+  arrange(member_casual, weekday) %>%
+  ggplot(aes(x = weekday, y = number_of_rides, fill = member_casual)) +
+    geom_col(position = "dodge")
+```
+
+
+- Let's create a visualization for average duration
+
+```{r}
+all_trips_v2 %>%
+  mutate(weekday = wday(started_at, label = TRUE)) %>%
+  group_by(member_casual, weekday) %>%
+  summarise(number_of_rides = n(),
+    average_duration = mean(ride_length)) %>%
+  arrange(member_casual, weekday) %>%
+  ggplot(aes(x = weekday, y = average_duration, fill = member_casual)) +
+    geom_col(position = "dodge")
+```
+
+- Create a csv file that we will visualize in Excel, Tableau, or my presentation software
+
+```{r}
+counts <- aggregate(all_trips_v2$ride_length ~ all_trips_v2$member_casual + all_trips_v2$day_of_week, FUN = mean)
+write.csv(counts, file = 'avg_ride_length.csv')
+```
+
+## V. Share Phase
+
+- On the Share Phase.Rmd
+
+## VI. Act Phase
 
 

@@ -1,0 +1,45 @@
+---
+title: "Share Phase"
+output: html_document
+date: "2025-12-09"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Data Visualization
+
+```{r}
+all_trips_v2 %>%
+  mutate(weekday = wday(started_at, label = TRUE)) %>%
+  group_by(member_casual, weekday) %>%
+  summarise(number_of_rides = n(),
+    average_duration = mean(ride_length)) %>%
+  arrange(member_casual, weekday) %>%
+  ggplot(aes(x = weekday, y = number_of_rides, fill = member_casual)) +
+    geom_col(position = "dodge") +
+    labs(
+      title = "Number of ride by each rider type from 2019 to 2020",
+      subtitle = "Compare between Casual and Member users, on every weekday",
+      caption = "Data Source: Motivate International Inc",
+      alt_insight = "The primary finding is that the number of ride from Member users significantly higher that Casual on every weekday."
+    )
+```
+
+```{r}
+all_trips_v2 %>%
+  mutate(weekday = wday(started_at, label = TRUE)) %>%
+  group_by(member_casual, weekday) %>%
+  summarise(number_of_rides = n(),
+    average_duration = mean(ride_length)) %>%
+  arrange(member_casual, weekday) %>%
+  ggplot(aes(x = weekday, y = average_duration, fill = member_casual)) +
+    geom_col(position = "dodge") +
+    labs(
+      title = "Average usage duration of Member and Casual from 2019 to 2020",
+      subtitle = "On every weekday, in seconds",
+      caption = "Data Source: Motivate International Inc",
+      alt_insight = "The primary finding is that Casual users rode for longer duration compare to Member users on every weekday."
+    )
+```
